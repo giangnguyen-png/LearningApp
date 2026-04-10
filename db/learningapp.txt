@@ -1,0 +1,6 @@
+client secret: LULLaxCwhUK5ziyz0dS23GhRjQOHcYFNjzojH3W6ygRrsrj91Toeb99If77HLz5I7IUy8yspzEtRrZCMqr78daPCQm5ZjYqC7ca1MBuMPPi1IvAhMsUpt2LoVVRG2fSX
+
+client id: qqY0BCjfbSbb7fzgDGOYQxHRnzoddxgZ3Uk733X5
+
+username: Admin
+pass: 123456
