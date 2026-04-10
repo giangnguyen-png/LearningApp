@@ -1,0 +1,178 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        padding: 20px;
+    }
+    .stats-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        padding: 20px;
+    }
+    .stats-card h3 {
+        margin-top: 0;
+        color: #417690;
+        border-bottom: 2px solid #79aec8;
+        padding-bottom: 10px;
+    }
+    .stats-number {
+        font-size: 32px;
+        font-weight: bold;
+        color: #417690;
+    }
+    .stats-label {
+        color: #666;
+        font-size: 14px;
+    }
+    .stats-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+    .stats-row:last-child {
+        border-bottom: none;
+    }
+    table.stats-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    table.stats-table th,
+    table.stats-table td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+    table.stats-table th {
+        background: #79aec8;
+        color: white;
+    }
+    table.stats-table tr:hover {
+        background: #f5f5f5;
+    }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<div class="stats-container">
+
+    <div class="stats-card">
+        <h3>👥 Người dùng</h3>
+        <div class="stats-row">
+            <span class="stats-label">Tổng số</span>
+            <span class="stats-number">{{ user_stats.total }}</span>
+        </div>
+        <div class="stats-row">
+            <span class="stats-label">Sinh viên</span>
+            <span>{{ user_stats.students }}</span>
+        </div>
+        <div class="stats-row">
+            <span class="stats-label">Giảng viên</span>
+            <span>{{ user_stats.lecturers }}</span>
+        </div>
+    </div>
+
+
+    <div class="stats-card">
+        <h3>📚 Khóa học</h3>
+        <div class="stats-row">
+            <span class="stats-label">Tổng số</span>
+            <span class="stats-number">{{ course_stats.total }}</span>
+        </div>
+        <div class="stats-row">
+            <span class="stats-label">Miễn phí</span>
+            <span>{{ course_stats.free }}</span>
+        </div>
+        <div class="stats-row">
+            <span class="stats-label">Có phí</span>
+            <span>{{ course_stats.paid }}</span>
+        </div>
+    </div>
+
+
+    <div class="stats-card" style="grid-column: span 2;">
+        <h3>🏆 Top khóa học</h3>
+        <table class="stats-table">
+            <thead>
+            <tr>
+                <th>Khóa học</th>
+                <th>Số học viên</th>
+                <th>Đánh giá TB</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for course in top_courses %}
+            <tr>
+                <td>{{ course.title }}</td>
+                <td>{{ course.student_count }}</td>
+                <td>{{ course.avg_rating|default:"Chưa có"|floatformat:1 }}⭐</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">Chưa có dữ liệu</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+
+    <div class="stats-card" style="grid-column: span 2;">
+        <h3>📄 Top tài liệu xem nhiều</h3>
+        <canvas id="topDocumentsChart" height="120"></canvas>
+    </div>
+    <script>
+        const docLabels = [
+            {% for doc in top_documents %}
+                "{{ doc.title|escapejs }}"{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        const docViews = [
+            {% for doc in top_documents %}
+                {{ doc.view_count }}{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        const ctx = document.getElementById('topDocumentsChart').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: docLabels,
+                datasets: [{
+                    label: 'Lượt xem',
+                    data: docViews,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.raw + ' lượt xem';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+    {% endblock %}
